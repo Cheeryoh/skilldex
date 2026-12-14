@@ -82,7 +82,9 @@ export function RoleExplorer({ roles, industry, publicDemo = false }: { roles: R
           <p className={styles.lede}>{copy.lede}</p>
         </div>
         <div className={styles.actions}>
-          {!publicDemo && (
+          {publicDemo ? (
+            <Link className={styles.newRoleButton} href={`/library?industry=${industry}`}>Browse skill library</Link>
+          ) : (
             <Link className={styles.newRoleButton} href={`/roles/new?industry=${industry}`}>
               New role draft
             </Link>
@@ -96,6 +98,7 @@ export function RoleExplorer({ roles, industry, publicDemo = false }: { roles: R
       <aside className={styles.pilotNote}>
         <strong>Suggested workflow</strong>
         <span>{copy.workflow}</span>
+        {publicDemo && <Link href="/how-it-works">How the model works</Link>}
       </aside>
 
       <section className={styles.workspace} aria-label={`${industries[industry]} role catalog`}>

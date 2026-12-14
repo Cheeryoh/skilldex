@@ -55,7 +55,8 @@ test("keeps the demo in its industry and publishes a role taxonomy", async ({ pa
 
   await page.getByRole("link", { name: "Role taxonomy" }).click();
   await expect(page.getByRole("heading", { name: "Competencies and skills" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Site readiness and safe operations" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Competencies and skills" })
+    .getByText("Site readiness and safe operations", { exact: true })).toBeVisible();
   await page.getByText("Edit role taxonomy", { exact: true }).click();
   const entry = page.getByRole("form", { name: "Taxonomy entry editor" });
   const topicTitle = "After-hours escalation ownership";

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import {
   industries,
   type Proficiency,
@@ -13,6 +13,7 @@ import {
   type RoleTaxonomyNode,
 } from "@/lib/contracts";
 import { isRoleTaxonomyEdgeAllowed, proficiencyLabels, roleTaxonomyEdgeLabels, roleTaxonomyNodeLabels } from "@/lib/role-taxonomy";
+import { TaxonomyGuide, type TaxonomyExample } from "./taxonomy-guide";
 import styles from "./role-taxonomy.module.css";
 
 type NodeKind = RoleTaxonomyNode["kind"];
@@ -149,107 +150,265 @@ export default function RoleTaxonomyWorkspace({ id, requestedVersion }: { id: st
   );
 }
 
-export function TaxonomyOutline({ profile }: { profile: RoleSeed }) {
+const knowledgePageSize = 12;
+const ungroupedId = ':ungrouped';
+
+type SkillGroup = { id: string; title: string; description?: string; skills: Requirement[] };
+
+export function TaxonomyOutline({ profile, initialQuery = "" }: { profile: RoleSeed; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
+  const [groupFilter, setGroupFilter] = useState("");
+  const [knowledgeLimit, setKnowledgeLimit] = useState(knowledgePageSize);
+  const headingId = useId();
+  const knowledgePanel = useRef<HTMLElement>(null);
+  const skillsPanel = useRef<HTMLElement>(null);
   const { nodes, edges } = profile.taxonomy ?? emptyTaxonomy;
   const nodeById = new Map(nodes.map((node) => [node.id, node]));
   const skillById = new Map(profile.requirements.map((skill) => [skill.id, skill]));
-  const competencies = nodes.filter((node) => node.kind === "competency");
-  const knowledge = nodes.filter((node) => node.kind === "knowledge-area" || node.kind === "topic");
-  const includedSkills = new Set(edges.filter((edge) => edge.type === "includes").map((edge) => edge.toId));
-  const linkedBehaviors = new Set(edges.filter((edge) => edge.type === "demonstrates").map((edge) => edge.toId));
-  const unlinkedSkills = profile.requirements.filter((skill) => !includedSkills.has(skill.id));
-  const unlinkedBehaviors = nodes.filter((node) => node.kind === "behavior" && !linkedBehaviors.has(node.id));
+  const edgesFrom = new Map<string, RoleTaxonomyEdge[]>();
+  const edgesTo = new Map<string, RoleTaxonomyEdge[]>();
 
-  function renderSkill(skill: Requirement) {
-    const behaviors = edges
-      .filter((edge) => edge.type === "demonstrates" && edge.fromId === skill.id)
-      .flatMap((edge) => nodeById.get(edge.toId) ?? [])
+  for (const edge of edges) {
+    const outgoing = edgesFrom.get(edge.fromId) ?? [];
+    const incoming = edgesTo.get(edge.toId) ?? [];
+    outgoing.push(edge);
+    incoming.push(edge);
+    edgesFrom.set(edge.fromId, outgoing);
+    edgesTo.set(edge.toId, incoming);
+  }
+
+  const groups: SkillGroup[] = nodes.filter((node) => node.kind === "competency").map((node) => ({
+    id: node.id,
+    title: node.title,
+    description: node.description,
+    skills: (edgesFrom.get(node.id) ?? []).flatMap((edge) => edge.type === "includes" ? (skillById.get(edge.toId) ?? []) : []),
+  }));
+  const groupedSkillIds = new Set(groups.flatMap((group) => group.skills.map((skill) => skill.id)));
+  const ungrouped = profile.requirements.filter((skill) => !groupedSkillIds.has(skill.id));
+  if (ungrouped.length) groups.push({ id: ungroupedId, title: "Skills without a competency", skills: ungrouped });
+  const activeGroup = groups.some((group) => group.id === groupFilter) ? groupFilter : "";
+
+  const knowledge = nodes.filter((node) => node.kind === "knowledge-area" || node.kind === "topic");
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const searching = terms.length > 0;
+  function matches(...values: (string | undefined)[]) {
+    const corpus = values.join(" ").toLowerCase();
+    return terms.every((term) => corpus.includes(term));
+  }
+
+  function getBehaviors(skillId: string) {
+    return (edgesFrom.get(skillId) ?? [])
+      .flatMap((edge) => edge.type === "demonstrates" ? (nodeById.get(edge.toId) ?? []) : [])
       .sort((a, b) => proficiencyRank[a.proficiency ?? "guided"] - proficiencyRank[b.proficiency ?? "guided"]);
-    return (
-      <li key={skill.id}>
-        <div className={styles.entryTitle}><strong>{skill.skill}</strong><span>{proficiencyLabels[skill.proficiency]}</span></div>
-        <p>{skill.task}</p>
-        {behaviors.length > 0 && (
-          <ul className={styles.rungs} aria-label={`Behaviors for ${skill.skill}`}>
-            {behaviors.map((node) => <li key={node.id}><NodeSummary node={node} /></li>)}
-          </ul>
-        )}
-      </li>
-    );
+  }
+
+  function findExample(): TaxonomyExample | undefined {
+    for (const edge of edges) {
+      if (edge.type !== "covers" && edge.type !== "underpins") continue;
+      const knowledge = nodeById.get(edge.fromId);
+      const skill = skillById.get(edge.toId);
+      if (!knowledge || !skill) continue;
+      const competencyEdge = (edgesTo.get(skill.id) ?? []).find((relation) => relation.type === "includes");
+      return {
+        knowledge: knowledge.title,
+        relation: edge.type,
+        skill: skill.skill,
+        competency: competencyEdge && nodeById.get(competencyEdge.fromId)?.title,
+        behaviorCount: getBehaviors(skill.id).length,
+      };
+    }
+  }
+
+  const visibleGroups = groups
+    .filter((group) => !activeGroup || group.id === activeGroup)
+    .map((group) => ({
+      ...group,
+      skills: group.skills.filter((skill) => matches(
+        group.title,
+        group.description,
+        skill.skill,
+        skill.task,
+        ...getBehaviors(skill.id).flatMap((node) => [node.title, node.description]),
+        ...(edgesTo.get(skill.id) ?? []).flatMap((edge) => {
+          const source = nodeById.get(edge.fromId);
+          return source ? [source.title] : [];
+        }),
+      )),
+    }))
+    .filter((group) => group.skills.length > 0 || matches(group.title, group.description));
+  const visibleSkillCount = new Set(visibleGroups.flatMap((group) => group.skills.map((skill) => skill.id))).size;
+  const unlinkedBehaviors = nodes.filter((node) => (
+    node.kind === "behavior" && !(edgesTo.get(node.id) ?? []).some((edge) => edge.type === "demonstrates") && matches(node.title, node.description)
+  ));
+  const visibleKnowledge = knowledge.slice().reverse().filter((node) => matches(
+    node.title,
+    node.description,
+    roleTaxonomyNodeLabels[node.kind],
+    ...(edgesFrom.get(node.id) ?? []).flatMap((edge) => [
+      roleTaxonomyEdgeLabels[edge.type],
+      skillById.get(edge.toId)?.skill ?? nodeById.get(edge.toId)?.title,
+    ]),
+  ));
+
+  function goTo(section: HTMLElement | null) {
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: "start" });
+  }
+
+  function openRelationship(title: string, section: HTMLElement | null) {
+    setGroupFilter("");
+    setQuery(title);
+    setKnowledgeLimit(knowledgePageSize);
+    goTo(section);
   }
 
   return (
     <>
-      <section className={styles.panel} aria-labelledby="competencies-heading">
-        <div className={styles.sectionTitle}>
-          <h2 id="competencies-heading">Competencies and skills</h2>
-          <span>{competencies.length} competencies · {profile.requirements.length} skills</span>
+      <TaxonomyGuide example={findExample()} />
+      <div className={styles.browseControls}>
+        <label>Search role taxonomy
+          <input
+            type="search"
+            placeholder="Skill, behavior, or topic"
+            value={query}
+            onChange={(event) => { setQuery(event.target.value); setKnowledgeLimit(knowledgePageSize); }}
+          />
+        </label>
+        <label>Competency group
+          <select value={activeGroup} onChange={(event) => setGroupFilter(event.target.value)}>
+            <option value="">All groups</option>
+            {groups.map((group) => <option key={group.id} value={group.id}>{group.title}</option>)}
+          </select>
+        </label>
+        <div className={styles.browseActions}>
+          <button className={styles.secondary} type="button" onClick={() => goTo(skillsPanel.current)}>Browse skills</button>
+          <button className={styles.secondary} type="button" onClick={() => goTo(knowledgePanel.current)}>Browse knowledge links</button>
         </div>
-        {competencies.map((node) => {
-          const skills = edges.filter((edge) => edge.fromId === node.id && edge.type === "includes");
-          return (
-            <article key={node.id} className={styles.branch}>
-              <h3>{node.title}</h3>
-              {node.description && <p>{node.description}</p>}
-              {skills.length > 0 ? (
+      </div>
+
+      <section className={styles.panel} ref={skillsPanel} tabIndex={-1} aria-labelledby={`${headingId}-skills`}>
+        <div className={styles.sectionTitle}>
+          <h2 id={`${headingId}-skills`}>Competencies and skills</h2>
+          <span aria-live="polite">{visibleSkillCount} of {profile.requirements.length} skills</span>
+        </div>
+        <div className={styles.groupList}>
+          {visibleGroups.map((group, index) => (
+            <details key={`${group.id}-${searching || Boolean(activeGroup)}`} className={styles.group} open={searching || Boolean(activeGroup) || index === 0 || undefined}>
+              <summary className={styles.groupSummary}>
+                <strong>{group.title}</strong>
+                <span>{group.skills.length} {group.skills.length === 1 ? "skill" : "skills"}</span>
+              </summary>
+              {group.description && <p className={styles.groupDescription}>{group.description}</p>}
+              {group.skills.length ? (
                 <ul className={styles.entries}>
-                  {skills.map((edge) => {
-                    const skill = skillById.get(edge.toId);
-                    return skill && renderSkill(skill);
-                  })}
+                  {group.skills.map((skill) => (
+                    <li key={skill.id}>
+                      <details className={styles.skill} open={searching || undefined}>
+                        <summary className={styles.skillSummary}>
+                          <strong>{skill.skill}</strong>
+                          <ProficiencyLabel level={skill.proficiency} />
+                        </summary>
+                        <div className={styles.skillDetails}>
+                          <p>{skill.task}</p>
+                          <BehaviorList skill={skill} behaviors={getBehaviors(skill.id)} />
+                          <ul className={styles.relationships} aria-label={`Knowledge supporting ${skill.skill}`}>
+                            {(edgesTo.get(skill.id) ?? []).map((edge) => {
+                              const source = nodeById.get(edge.fromId);
+                              if (source?.kind !== "knowledge-area" && source?.kind !== "topic") return null;
+                              return <li key={`${edge.type}-${edge.fromId}`}>
+                                <button className={styles.relationshipLink} type="button" onClick={() => openRelationship(source.title, knowledgePanel.current)}>{source.title}</button>
+                                <span>{roleTaxonomyEdgeLabels[edge.type].toLowerCase()} this skill</span>
+                              </li>;
+                            })}
+                          </ul>
+                        </div>
+                      </details>
+                    </li>
+                  ))}
                 </ul>
-              ) : <p className={styles.helper}>No skills linked.</p>}
-            </article>
-          );
-        })}
-        {unlinkedSkills.length > 0 && (
-          <article className={styles.branch}>
-            <h3>Skills without a competency</h3>
-            <ul className={styles.entries}>{unlinkedSkills.map(renderSkill)}</ul>
-          </article>
-        )}
-        {unlinkedBehaviors.length > 0 && (
-          <article className={styles.branch}>
-            <h3>Behaviors without a skill</h3>
-            <ul className={styles.entries}>{unlinkedBehaviors.map((node) => <li key={node.id}><NodeSummary node={node} /></li>)}</ul>
-          </article>
-        )}
-        {!competencies.length && !profile.requirements.length && !unlinkedBehaviors.length && <p className={styles.helper}>This role has no competencies, skills, or behaviors recorded.</p>}
+              ) : <p className={styles.groupDescription}>No skills linked.</p>}
+            </details>
+          ))}
+          {!activeGroup && unlinkedBehaviors.length > 0 && (
+            <details className={styles.group} open={searching || undefined}>
+              <summary className={styles.groupSummary}>
+                <strong>Behaviors without a skill</strong><span>{unlinkedBehaviors.length}</span>
+              </summary>
+              <ul className={styles.rungs}>
+                {unlinkedBehaviors.map((node) => <li key={node.id}><NodeSummary node={node} /></li>)}
+              </ul>
+            </details>
+          )}
+          {!visibleGroups.length && (activeGroup || !unlinkedBehaviors.length) && (
+            <p className={styles.helper}>{searching || activeGroup ? "No skills match the current filters." : "This role has no competencies, skills, or behaviors recorded."}</p>
+          )}
+        </div>
       </section>
 
-      <section className={styles.panel} aria-labelledby="knowledge-heading">
-        <div className={styles.sectionTitle}><h2 id="knowledge-heading">Knowledge and topics</h2><span>{knowledge.length} entries</span></div>
-        {knowledge.length ? (
+      <section className={styles.panel} ref={knowledgePanel} tabIndex={-1} aria-labelledby={`${headingId}-knowledge`}>
+        <div className={styles.sectionTitle}>
+          <h2 id={`${headingId}-knowledge`}>Knowledge and topics</h2>
+          <span aria-live="polite">{Math.min(visibleKnowledge.length, knowledgeLimit)} of {visibleKnowledge.length} entries</span>
+        </div>
+        {visibleKnowledge.length ? (
           <div className={styles.knowledge}>
-            {knowledge.map((node) => {
-              const related = edges.filter((edge) => edge.fromId === node.id);
+            {visibleKnowledge.slice(0, knowledgeLimit).map((node) => {
+              const related = edgesFrom.get(node.id) ?? [];
               return (
-                <article key={node.id} className={styles.branch}>
-                  <p className={styles.nodeKind}>{roleTaxonomyNodeLabels[node.kind]}</p>
-                  <h3>{node.title}</h3>
-                  {node.description && <p>{node.description}</p>}
-                  {related.length > 0 && (
-                    <ul className={styles.relationships}>
-                      {related.map((edge) => {
-                        const title = skillById.get(edge.toId)?.skill ?? nodeById.get(edge.toId)?.title;
-                        return title && <li key={`${edge.type}-${edge.toId}`}><span>{roleTaxonomyEdgeLabels[edge.type]}</span> {title}</li>;
-                      })}
-                    </ul>
-                  )}
-                </article>
+                <details className={styles.knowledgeItem} key={node.id} open={searching || undefined}>
+                  <summary className={styles.knowledgeSummary}>
+                    <strong>{node.title}</strong>
+                    <span>{roleTaxonomyNodeLabels[node.kind]} · {related.length} {related.length === 1 ? "link" : "links"}</span>
+                  </summary>
+                  <div className={styles.knowledgeDetails}>
+                    {node.description && <p>{node.description}</p>}
+                    {related.length ? (
+                      <ul className={styles.relationships}>
+                        {related.map((edge) => {
+                          const title = skillById.get(edge.toId)?.skill ?? nodeById.get(edge.toId)?.title;
+                          return title && <li key={`${edge.type}-${edge.toId}`}>
+                            <span>{roleTaxonomyEdgeLabels[edge.type]}</span>
+                            <button className={styles.relationshipLink} type="button" onClick={() => openRelationship(title, skillsPanel.current)}>{title}</button>
+                          </li>;
+                        })}
+                      </ul>
+                    ) : <p className={styles.helper}>No relationships recorded.</p>}
+                  </div>
+                </details>
               );
             })}
           </div>
-        ) : <p className={styles.helper}>This role has no knowledge areas or topics recorded.</p>}
+        ) : <p className={styles.helper}>{searching ? "No knowledge entries match this search." : "This role has no knowledge areas or topics recorded."}</p>}
+        {visibleKnowledge.length > knowledgeLimit && (
+          <button className={`${styles.secondary} ${styles.loadMore}`} type="button" onClick={() => setKnowledgeLimit((limit) => limit + knowledgePageSize)}>
+            Show {Math.min(knowledgePageSize, visibleKnowledge.length - knowledgeLimit)} more entries
+          </button>
+        )}
       </section>
     </>
+  );
+}
+
+function ProficiencyLabel({ level }: { level: Proficiency }) {
+  return <span className={styles.proficiency}>{proficiencyLabels[level]}</span>;
+}
+
+function BehaviorList({ skill, behaviors }: { skill: Requirement; behaviors: RoleTaxonomyNode[] }) {
+  if (!behaviors.length) return null;
+  return (
+    <ul className={styles.rungs} aria-label={`Behaviors for ${skill.skill}`}>
+      {behaviors.map((node) => <li key={node.id}><NodeSummary node={node} /></li>)}
+    </ul>
   );
 }
 
 function NodeSummary({ node }: { node: RoleTaxonomyNode }) {
   return (
     <>
-      <div className={styles.entryTitle}><strong>{node.title}</strong>{node.proficiency && <span>{proficiencyLabels[node.proficiency]}</span>}</div>
+      <div className={styles.entryTitle}>
+        <strong>{node.title}</strong>
+        {node.proficiency && <ProficiencyLabel level={node.proficiency} />}
+      </div>
       {node.description && <p>{node.description}</p>}
     </>
   );

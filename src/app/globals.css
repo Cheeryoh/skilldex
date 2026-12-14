@@ -119,6 +119,10 @@ h3 { font-size: 1rem; }
 .surface { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(16px, 2.8vw, 28px); }
 .surface + .surface { margin-top: 16px; }
 .button-link { display: inline-flex; align-items: center; padding: 8px 12px; font-weight: 650; background: var(--accent); color: white; text-decoration: none; border-radius: 7px; }
+.model-decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.model-decisions div { padding-top: .65rem; border-top: 1px solid var(--line); }
+.model-decisions dt { font-weight: 700; }
+.model-decisions dd { margin: .35rem 0 0; color: var(--muted); }
 
 @media (max-width: 740px) {
   .application { grid-template-columns: minmax(0, 1fr); }

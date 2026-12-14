@@ -4,6 +4,8 @@ SkillDex is a free role-standards workspace. This first release runs on your own
 
 Explore the [public demo](https://cheeryoh.com/skilldex/) with the role catalog, taxonomy, comparisons and sample JSON exports. It runs in your browser using synthetic fixtures. Run the full workspace locally to draft, edit, review and publish standards.
 
+[How SkillDex works](https://cheeryoh.com/skilldex/#/how-it-works) explains the role hierarchy and links between knowledge and work. The [skill library](https://cheeryoh.com/skilldex/#/library) contains original synthetic skills across four industries. Each skill has an authored work task and evidence example, three illustrative behavior levels, and four linked topics. The build counts distinct IDs and checks for duplicate skill names and invalid relationship directions.
+
 ## Run locally
 
 Use Node.js 22 or newer.
@@ -53,7 +55,7 @@ npm run build
 npm run build:demo
 ```
 
-The public demo build requires Node.js 22.12 or newer. It writes static files to `dist-demo/` with relative asset paths. On cheeryoh.com these files are served from the portfolio repository's `skilldex/` directory.
+The public demo build requires Node.js 22.12 or newer. It validates the role graph and writes static files to `dist-demo/` with relative asset paths. On cheeryoh.com these files are served from the portfolio repository's `skilldex/` directory.
 
 If a SkillDex server is running on port 4387, `npm run test:smoke` checks its catalog and core screens without editing its data.
 
