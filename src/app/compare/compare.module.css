@@ -1,0 +1,29 @@
+.form { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; align-items: end; gap: 14px; }
+.portalLink { display: inline-block; font-size: .82rem; font-weight: 650; margin-top: 10px; }
+.form label { display: grid; gap: 5px; font-weight: 650; font-size: .88rem; }
+.form select { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: white; padding: 6px 9px; }
+.form button { min-height: 42px; border: 0; border-radius: 7px; padding: 6px 16px; color: white; background: var(--accent); font-weight: 650; }
+.summary { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 15px 2px; }
+.summary span { border: 1px solid var(--line); background: white; border-radius: 8px; padding: 6px 11px; color: var(--muted); font-size: .86rem; }
+.summary strong { color: var(--ink); }
+.tableSurface { padding: 0; }
+.scroll { overflow-x: auto; border-radius: var(--radius); }
+.table { width: 100%; min-width: 630px; border-collapse: collapse; text-align: left; table-layout: fixed; }
+.table thead { background: #eaf3f0; }
+.table th, .table td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .87rem; }
+.table th:first-child { width: 23%; }
+.table tr:last-child td, .table tbody tr:last-child th { border-bottom: 0; }
+.table p { margin: 5px 0 3px; overflow-wrap: anywhere; }
+.table small { display: block; color: var(--muted); font-size: .77rem; margin-top: 3px; overflow-wrap: anywhere; }
+.table small[data-different="true"] { color: #80531e; }
+.coverage { display: inline-block; padding: 1px 6px; margin-left: 6px; border-radius: 5px; line-height: 1.5; font-size: .72rem; text-transform: capitalize; }
+.covered { color: #135c4f; background: #e5f5ed; }
+.gap { color: #852e29; background: #f9eae7; }
+.unverified { color: #69512c; background: #f5f0e4; }
+.missing { color: var(--muted); }
+.empty { padding: 16px; margin: 0; }
+@media (max-width: 740px) {
+  .form { grid-template-columns: minmax(0, 1fr); }
+  .form button { justify-self: start; }
+  .table th, .table td { padding: 12px; }
+}

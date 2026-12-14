@@ -1,0 +1,26 @@
+[
+  {
+    "id": "onet",
+    "label": "O*NET",
+    "version": "31.0",
+    "url": "https://www.onetcenter.org/database.html",
+    "licenseLabel": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "downloadUrl": "https://www.onetcenter.org/dl_files/database/db_31_0_csv.zip",
+    "archive": "onet-31.0.zip",
+    "sha256": "55033fc68b4c13ec23e7f74dc6378660f6e854e75d55d6e333ae0a761d3987cd",
+    "initialKind": "occupation"
+  },
+  {
+    "id": "nice",
+    "label": "NIST NICE",
+    "version": "2.2.0",
+    "url": "https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/nice-framework-current-versions",
+    "licenseLabel": "NIST reuse policy",
+    "licenseUrl": "https://www.nist.gov/copyrights-disclaimers",
+    "downloadUrl": "https://csrc.nist.gov/csrc/media/Projects/cprt/documents/nice/v2-2-0_nf_components.json",
+    "archive": "nice-2.2.0.json",
+    "sha256": "3ad1d9d7e0d6b32895cb569f86c3bc05af2937a68e96eab4d1c9b3d9fa6e575e",
+    "initialKind": "work-role"
+  }
+]

@@ -1,0 +1,436 @@
+.page {
+  display: grid;
+  gap: 24px;
+}
+
+.launcher {
+  display: grid;
+  gap: 24px;
+  max-width: 1100px;
+}
+
+.launcherIntro {
+  max-width: 760px;
+}
+
+.launcherIntro h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  letter-spacing: -0.055em;
+  margin: 7px 0 14px;
+}
+
+.launcherIntro p {
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.portalGrid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.portalTile {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  display: grid;
+  gap: 18px;
+  min-height: 178px;
+  padding: 20px;
+  text-decoration: none;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.portalTile:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.featuredPortal {
+  border-top: 3px solid var(--accent);
+  padding-top: 18px;
+}
+
+.portalTileTopline,
+.portalTileFooter {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.portalTileTopline strong {
+  font-size: 1.25rem;
+}
+
+.portalTile > span:nth-child(2) {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.portalTileFooter {
+  align-self: end;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+  padding-top: 12px;
+}
+
+.portalTileFooter b {
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+.intro {
+  align-items: end;
+  display: flex;
+  gap: 32px;
+  justify-content: space-between;
+}
+
+.intro h1 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  letter-spacing: -0.055em;
+  line-height: 1.06;
+  margin: 0 0 12px;
+  max-width: 820px;
+}
+
+.lede {
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.65;
+  margin: 0;
+  max-width: 700px;
+}
+
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.compareButton,
+.newRoleButton {
+  border: 1px solid var(--ink);
+  display: inline-flex;
+  font-weight: 750;
+  justify-content: center;
+  padding: 9px 13px;
+  border-radius: 7px;
+  text-decoration: none;
+}
+
+.compareButton {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.compareButton:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.newRoleButton {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.newRoleButton:hover {
+  background: var(--accent-dark);
+}
+
+.pilotNote {
+  align-items: baseline;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  border-left: 3px solid var(--accent);
+  display: flex;
+  gap: 12px;
+  padding: 13px 16px;
+}
+
+.pilotNote strong {
+  flex: 0 0 auto;
+}
+
+.pilotNote span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.workspace {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.controls {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.7fr);
+  padding: 16px;
+}
+
+.scopeNote {
+  color: var(--muted);
+  font-size: 0.78rem;
+  justify-self: end;
+  margin: 0;
+}
+
+.searchLabel input {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: inherit;
+  padding: 11px 12px;
+  width: 100%;
+}
+
+.searchLabel input:focus {
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  outline-offset: 1px;
+}
+
+.summary {
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.summary > div {
+  display: grid;
+  gap: 3px;
+  padding: 15px 18px;
+}
+
+.summary > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.summary strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary span {
+  color: var(--muted);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+}
+
+.tableHeader,
+.roleRow {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.5fr) minmax(90px, 0.4fr) minmax(230px, 0.9fr) 18px;
+}
+
+.tableHeader {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 11px 18px;
+  text-transform: uppercase;
+}
+
+.rows {
+  border-top: 1px solid var(--line);
+}
+
+.roleRow {
+  align-items: center;
+  color: var(--ink);
+  gap: 16px;
+  padding: 16px 18px;
+  text-decoration: none;
+}
+
+.roleRow + .roleRow {
+  border-top: 1px solid var(--line);
+}
+
+.roleRow:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
+}
+
+.roleIdentity,
+.requirementCount,
+.coverageCell {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.roleTopline {
+  align-items: baseline;
+  display: flex;
+  gap: 9px;
+  min-width: 0;
+}
+
+.roleTopline strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roleTopline > span {
+  border: 1px solid var(--line);
+  color: var(--muted);
+  flex: 0 0 auto;
+  font-size: 0.68rem;
+  padding: 2px 5px;
+  text-transform: uppercase;
+}
+
+.roleMeta,
+.requirementCount span,
+.coverageLine span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.requirementCount strong,
+.coverageLine strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.coverageLine {
+  align-items: baseline;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.track {
+  background: var(--line);
+  display: block;
+  height: 4px;
+  overflow: hidden;
+}
+
+.track > span {
+  background: var(--accent);
+  display: block;
+  height: 100%;
+}
+
+.arrow {
+  color: var(--muted);
+  font-size: 1.1rem;
+  transition: transform 120ms ease;
+}
+
+.roleRow:hover .arrow {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+.empty {
+  display: grid;
+  gap: 5px;
+  padding: 42px 18px;
+  text-align: center;
+}
+
+.empty span {
+  color: var(--muted);
+}
+
+.srOnly {
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (max-width: 820px) {
+  .page {
+    padding-top: 36px;
+  }
+
+  .intro {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  .scopeNote {
+    justify-self: start;
+  }
+
+  .tableHeader {
+    display: none;
+  }
+
+  .rows {
+    border-top: 0;
+  }
+
+  .roleRow {
+    grid-template-columns: 1fr auto;
+  }
+
+  .requirementCount {
+    display: none;
+  }
+
+  .coverageCell {
+    grid-column: 1;
+  }
+
+  .arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (max-width: 580px) {
+  .page {
+    gap: 18px;
+  }
+
+  .pilotNote {
+    align-items: start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .portalGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .summary > div:nth-child(3) {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .summary > div:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+
+  .roleTopline {
+    align-items: start;
+    flex-direction: column;
+  }
+}
