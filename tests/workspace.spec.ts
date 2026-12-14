@@ -63,7 +63,8 @@ test("keeps the demo in its industry and publishes a role taxonomy", async ({ pa
   await entry.getByLabel("Entry type").selectOption("topic");
   await entry.getByLabel("Entry title").fill(topicTitle);
   await entry.getByRole("button", { name: "Add entry" }).click();
-  await expect(page.getByText(topicTitle, { exact: true }).first()).toBeVisible();
+  const knowledgePanel = page.getByRole("region", { name: "Knowledge and topics" });
+  await expect(knowledgePanel.getByText(topicTitle, { exact: true })).toBeVisible();
   const topic = (await readRole()).taxonomy?.nodes.find(({ title }) => title === topicTitle);
   expect(topic).toBeDefined();
 
@@ -106,7 +107,7 @@ test("keeps the demo in its industry and publishes a role taxonomy", async ({ pa
 
   await page.getByRole("link", { name: "View taxonomy for version 1" }).click();
   await expect(page).toHaveURL(/taxonomy\?version=1$/);
-  await expect(page.getByText(topicTitle, { exact: true }).first()).toBeVisible();
+  await expect(knowledgePanel.getByText(topicTitle, { exact: true })).toBeVisible();
   await expect(page.getByText("Edit role taxonomy", { exact: true })).toHaveCount(0);
 
   await page.goto(rolePath);
