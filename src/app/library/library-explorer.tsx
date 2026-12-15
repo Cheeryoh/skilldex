@@ -116,7 +116,7 @@ export function LibraryExplorer({
           <Link href="/how-it-works">How the model works</Link>
         </div>
         <h1>{topic?.title ?? competency?.title ?? "Skill library"}</h1>
-        <p>{topic ? "Skills linked to this topic, and the roles that use them." : competency ? "Skills grouped under this competency." : "Original synthetic skills with observable behaviors and linked knowledge. Search by skill, competency, or topic."}</p>
+        <p>{topic?.description ?? (topic ? "Skills linked to this topic, and the roles that use them." : competency ? "Skills grouped under this competency." : "Original synthetic skills with observable behaviors and linked knowledge. Search by skill, competency, or topic.")}</p>
       </header>
       <nav className={styles.nav} aria-label="Library industries">
         {industryOrder.map((entry) => (

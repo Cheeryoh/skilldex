@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { industries, type RoleTaxonomyConceptKind } from "../src/lib/contracts";
+import { industries, proficiencyLevels, type RoleTaxonomyConceptKind } from "../src/lib/contracts";
 import { allLibraryCounts, libraryRoleProfiles, librarySkills } from "../src/lib/demo-library";
 import { libraryCounts } from "../src/lib/demo-library/counts";
 import { isRoleTaxonomyEdgeAllowed } from "../src/lib/role-taxonomy";
@@ -26,8 +26,9 @@ export function checkPublicLibrary() {
     titles.add(titleKey);
     assert.ok(skill.roles.length && skill.roles.every(({ id }) => roleIds.has(id)), `A role must use ${skill.id}`);
     assert.ok(skill.task.trim() && skill.evidence.trim(), `Missing task or evidence for ${skill.id}`);
-    assert.equal(new Set(skill.behaviors.map(({ proficiency }) => proficiency)).size, 3, skill.id);
-    assert.equal(new Set(skill.topics.map(({ id }) => id)).size, 4, skill.id);
+    assert.deepEqual(skill.behaviors.map(({ proficiency }) => proficiency), [...proficiencyLevels], skill.id);
+    assert.equal(new Set(skill.topics.map(({ id }) => id)).size, 6, skill.id);
+    assert.equal(skill.topics.filter(({ description }) => description?.trim()).length, 2, skill.id);
     for (const behavior of skill.behaviors) {
       const key = signature(`${behavior.title} ${behavior.description}`);
       const previous = behaviorDescriptions.get(key);
@@ -46,6 +47,8 @@ export function checkPublicLibrary() {
     }
     for (const node of role.taxonomy.nodes) {
       assert.ok(!kinds.has(node.id), `Duplicate node ID ${node.id} in ${role.id}`);
+      assert.ok(/^[A-Za-z0-9_-]{1,120}$/.test(node.id), `Invalid node ID ${node.id}`);
+      assert.ok(node.title.length <= 200, `Taxonomy node title too long for ${node.id}`);
       assert.equal(node.kind === "behavior", Boolean(node.proficiency), node.id);
       kinds.set(node.id, node.kind);
     }

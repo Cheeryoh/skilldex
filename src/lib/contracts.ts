@@ -7,7 +7,9 @@ export const industries = {
 
 export type Industry = keyof typeof industries;
 export type Coverage = "covered" | "gap" | "unverified";
-export type Proficiency = "guided" | "independent" | "lead";
+// Keep the existing persistence and export codes for Developing, Proficient, and Expert.
+export const proficiencyLevels = ["aware", "guided", "independent", "advanced", "lead"] as const;
+export type Proficiency = (typeof proficiencyLevels)[number];
 export type RoleStatus = "draft" | "review" | "published";
 
 export interface Requirement {

@@ -1,4 +1,4 @@
-import type { Proficiency, RoleTaxonomyConceptKind, RoleTaxonomyEdgeType } from "./contracts";
+import { proficiencyLevels, type Proficiency, type RoleTaxonomyConceptKind, type RoleTaxonomyEdgeType } from "./contracts";
 
 export const roleTaxonomyNodeLabels: Record<RoleTaxonomyConceptKind, string> = {
   competency: "Competency",
@@ -17,10 +17,16 @@ export const roleTaxonomyEdgeLabels: Record<RoleTaxonomyEdgeType, string> = {
 };
 
 export const proficiencyLabels: Record<Proficiency, string> = {
-  guided: "Guided",
-  independent: "Independent",
-  lead: "Lead",
+  aware: "Aware",
+  guided: "Developing",
+  independent: "Proficient",
+  advanced: "Advanced",
+  lead: "Expert",
 };
+
+export function isProficiency(value: unknown): value is Proficiency {
+  return proficiencyLevels.some((level) => level === value);
+}
 
 export function isRoleTaxonomyEdgeAllowed(
   type: RoleTaxonomyEdgeType,

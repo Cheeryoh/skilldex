@@ -33,7 +33,7 @@ export interface LibrarySkill {
   knowledgeArea: { id: string; title: string };
   roles: { id: string; title: string; site: string }[];
   behaviors: (RoleTaxonomyNode & { proficiency: Proficiency })[];
-  topics: { id: string; title: string }[];
+  topics: { id: string; title: string; description?: string }[];
 }
 
 const catalogs: Record<Industry, readonly CompetencyRecord[]> = {
@@ -55,14 +55,33 @@ function lowerInitial(value: string) {
   return value.length > 1 && /^[A-Z][a-z]/.test(value) ? value[0].toLowerCase() + value.slice(1) : value;
 }
 
+function skillTopics(skill: SkillRecord, industry: Industry): LibrarySkill["topics"] {
+  const evidence = lowerInitial(statement(skill.evidence));
+  const subject = lowerInitial(skill.topics[2]);
+  const topics = [
+    ...skill.topics.map((title) => ({ title })),
+    {
+      title: `Evidence review for ${lowerInitial(skill.topics[1])}`,
+      description: `Check whether ${evidence} gives a reviewer enough information to verify the work and its source.`,
+    },
+    {
+      title: `Exception decisions for ${subject}`,
+      description: `Work through a case involving ${subject}. Identify the missing information, document the effect, and name the person responsible for resolving it.`,
+    },
+  ];
+  return topics.map((topic) => ({ ...topic, id: `tp-library-${industry}-${slug(topic.title)}` }));
+}
+
 function behaviorLadder(skill: SkillRecord): LibrarySkill["behaviors"] {
   const task = statement(skill.task);
   const evidence = lowerInitial(statement(skill.evidence));
   const artifact = evidence.replace(/^an? /, "the ");
   const rows: [Proficiency, string, string][] = [
-    ["guided", `With a worked example, ${lowerInitial(task)}.`, `Uses the example to identify the expected fields for ${artifact}.`],
+    ["aware", `Recognizes ${lowerInitial(skill.topics[0])} in a sample case.`, `Points to the relevant part of ${artifact} and explains what it records.`],
+    ["guided", `Uses a worked example to ${lowerInitial(task)}.`, `Uses the example to identify the expected fields for ${artifact}.`],
     ["independent", `Produces ${evidence}.`, `Checks the result against the agreed criteria for ${lowerInitial(skill.topics[1])} before handoff.`],
-    ["lead", `Reviews an exception involving ${lowerInitial(skill.topics[2])} and assigns the correction.`, `Uses ${artifact} to explain the discrepancy and records the follow-up owner.`],
+    ["advanced", `Resolves an exception involving ${lowerInitial(skill.topics[2])}.`, `Uses ${artifact} to explain the discrepancy and records the follow-up owner.`],
+    ["lead", `Sets the review standard for ${lowerInitial(skill.topics[3])}.`, `Uses ${artifact} to calibrate reviewers and checks that they apply the same criteria to an ambiguous case.`],
   ];
   return rows.map(([proficiency, title, description]) => ({
     id: `bh-${skill.id}-${proficiency}`,
@@ -90,7 +109,7 @@ export const librarySkills: LibrarySkill[] = Object.entries(catalogs).flatMap(([
       competency: { id: `comp-library-${industry}-${competency.id}`, title: competency.title },
       knowledgeArea: { id: `ka-library-${industry}-${competency.id}`, title: competency.knowledgeArea },
       behaviors: behaviorLadder(skill),
-      topics: skill.topics.map((title) => ({ id: `tp-library-${industry}-${slug(title)}`, title })),
+      topics: skillTopics(skill, industry),
     }));
   });
 });
@@ -132,7 +151,7 @@ export function expandDemoRole(role: RoleSeed): RoleSeed {
       { ...skill.competency, kind: "competency", description: "" } as const,
       { ...skill.knowledgeArea, kind: "knowledge-area", description: "" } as const,
       ...skill.behaviors,
-      ...skill.topics.map((topic) => ({ ...topic, kind: "topic", description: "" } as const)),
+      ...skill.topics.map((topic) => ({ ...topic, kind: "topic", description: topic.description ?? "" } as const)),
     ]) {
       if (!nodes.has(node.id)) nodes.set(node.id, node);
     }

@@ -3,9 +3,9 @@
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { industries, type Industry, type Requirement, type RoleProfile } from "@/lib/contracts";
+import { proficiencyLabels } from "@/lib/role-taxonomy";
 import styles from "./compare.module.css";
 
-const levels = { guided: "Guided", independent: "Independent", lead: "Can lead" } as const;
 const defaults: Record<Industry, [string, string]> = {
   "data-centers": ["dc-ops-i-north", "dc-ops-ii-north"],
   cybersecurity: ["security-operations-analyst", "identity-security-engineer"],
@@ -17,7 +17,7 @@ function renderRequirement(value?: Requirement) {
   if (!value) return <span className={styles.missing}>Outside this role</span>;
   return (
     <div>
-      <strong>{levels[value.proficiency]}</strong>
+      <strong>{proficiencyLabels[value.proficiency]}</strong>
       <span className={`${styles.coverage} ${styles[value.coverage]}`}>
         {value.coverage === "gap" ? "Training gap" : value.coverage}
       </span>

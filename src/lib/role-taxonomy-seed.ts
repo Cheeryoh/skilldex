@@ -139,33 +139,45 @@ const templates: Template[] = [
 
 const technicianBehaviors: Record<string, Record<Proficiency, string>> = {
   "safety-procedures": {
+    aware: "Names the site work boundary and identifies who authorizes work in a sample briefing.",
     guided: "Identifies the supervisor and reports a boundary or authorization concern during a walkthrough.",
     independent: "Confirms the work boundary and records when a task needs a qualified operator or supervisor.",
+    advanced: "Reconciles conflicting scope records and assigns the authorization question to the decision owner.",
     lead: "Reviews recurring authorization concerns with the team and verifies corrective follow-up.",
   },
   "facilities-monitoring": {
+    aware: "Locates the monitoring point and identifies the reading and time on a sample display.",
     guided: "Recognizes an abnormal reading in the demo monitoring panel and reports it to the shift lead.",
     independent: "Separates an isolated signal from a sustained trend and records the affected site area.",
+    advanced: "Compares observations from overlapping zones and documents which discrepancies need a specialist review.",
     lead: "Reviews ambiguous monitoring cases and coaches the team on documenting the escalation decision.",
   },
   "incident-triage": {
+    aware: "Identifies the alert time, asset label, and reported effect in a sample incident record.",
     guided: "Captures alert time, affected equipment label, and observed impact using the demo checklist.",
     independent: "Classifies a routine incident, documents the rationale, and hands ownership to the right queue.",
+    advanced: "Reconciles conflicting impact reports and documents the evidence supporting the updated priority.",
     lead: "Reviews competing incidents, clarifies ownership, and records the basis for priority changes.",
   },
   "change-control": {
+    aware: "Finds the approved scope, change owner, and work window in a sample change record.",
     guided: "Locates the approved change record and checks the scheduled window with a supervisor.",
     independent: "Confirms preconditions and approval for a standard change, then documents its outcome.",
+    advanced: "Identifies conflicting change dependencies and brings the documented options to the authorized reviewer.",
     lead: "Reviews exceptions, confirms who can authorize them, and checks that follow-up is assigned.",
   },
   "shift-handoff": {
+    aware: "Finds the open items and owner fields in a sample shift handoff.",
     guided: "Uses the shift checklist to identify open items and asks for confirmation on missing details.",
     independent: "Hands off active incidents and planned work with clear owners and next review times.",
+    advanced: "Reconciles an ownership conflict across shifts and records acceptance and the next review time.",
     lead: "Verifies that unresolved high-priority items have owners and fixes recurring handoff gaps.",
   },
   "vendor-coordination": {
+    aware: "Identifies the sponsor, service window, and documented work scope in a sample visit record.",
     guided: "Records the planned service visit and confirms which operator owns the handoff.",
     independent: "Checks the approved service scope and records completion or discrepancies for follow-up.",
+    advanced: "Reconciles a late scope change with the published service record and refers it to the approving sponsor.",
     lead: "Coordinates conflicting service windows and resolves ownership before the next shift.",
   },
 };

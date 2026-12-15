@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { buildBlueprint } from "@/lib/blueprint";
 import { frameworkReferences, occupationReferences } from "@/lib/occupation-references";
-import { industries, type Coverage, type Proficiency, type Requirement, type RoleDetail, type RoleEvent } from "@/lib/contracts";
+import { industries, proficiencyLevels, type Coverage, type Proficiency, type Requirement, type RoleDetail, type RoleEvent } from "@/lib/contracts";
+import { proficiencyLabels } from "@/lib/role-taxonomy";
 import styles from "./workspace.module.css";
 
 type Transition = "submit" | "return" | "publish" | "reopen";
@@ -15,12 +16,6 @@ const coverageLabels: Record<Coverage, string> = {
   covered: "Covered",
   gap: "Gap",
   unverified: "Unverified",
-};
-
-const proficiencyLabels: Record<Proficiency, string> = {
-  guided: "Guided",
-  independent: "Independent",
-  lead: "Lead",
 };
 
 const statusLabels = { draft: "Draft", review: "In review", published: "Published" };
@@ -374,7 +369,7 @@ export default function RoleWorkspace({ id }: { id: string }) {
                   <td>
                     {draft ? (
                       <select aria-label={`Proficiency for ${row.skill}`} value={row.proficiency} disabled={!editing} onChange={(event) => editRow(row.id, { proficiency: event.target.value as Proficiency })}>
-                        {Object.entries(proficiencyLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                        {proficiencyLevels.map((value) => <option key={value} value={value}>{proficiencyLabels[value]}</option>)}
                       </select>
                     ) : proficiencyLabels[row.proficiency]}
                   </td>

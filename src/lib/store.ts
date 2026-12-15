@@ -15,6 +15,7 @@ import type {
 } from "./contracts";
 import { seedRoleTaxonomy } from "./role-taxonomy-seed";
 import { parseRoleTaxonomy, RoleTaxonomyValidationError, taxonomyWithRequirements } from "./role-taxonomy-validation";
+import { isProficiency } from "./role-taxonomy";
 import { seedRoles } from "./seed";
 
 const actor = "Demo reviewer";
@@ -126,6 +127,8 @@ function database() {
   return globalThis.skilldexDatabase;
 }
 
+export { database as workspaceDatabase };
+
 function roleProfile(row: RoleRow): RoleProfile {
   return {
     ...workingTaxonomy(row.profile),
@@ -195,7 +198,7 @@ function readRequirements(value: unknown): Requirement[] {
     if (!isRecord(item)) throw new StoreError(400, "Each requirement must be an object.");
 
     const { proficiency, coverage } = item;
-    if (proficiency !== "guided" && proficiency !== "independent" && proficiency !== "lead") {
+    if (!isProficiency(proficiency)) {
       throw new StoreError(400, "Choose a valid proficiency for each requirement.");
     }
     if (coverage !== "covered" && coverage !== "gap" && coverage !== "unverified") {

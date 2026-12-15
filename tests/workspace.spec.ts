@@ -76,7 +76,23 @@ test("keeps the demo in its industry and publishes a role taxonomy", async ({ pa
   const expectedEdge = { fromId: topic!.id, toId: "change-control", type: "covers" };
   await expect.poll(async () => (await readRole()).taxonomy?.edges).toContainEqual(expectedEdge);
 
+  await entry.getByLabel("Entry type").selectOption("behavior");
+  const behaviorProficiency = entry.getByLabel("Behavior proficiency");
+  const proficiencyLabels = ["Aware", "Developing", "Proficient", "Advanced", "Expert"];
+  await expect(behaviorProficiency.locator("option")).toHaveText(proficiencyLabels);
+  await behaviorProficiency.selectOption("aware");
+  const behaviorTitle = "Identifies the escalation owner in a sample shift handoff";
+  await entry.getByLabel("Entry title").fill(behaviorTitle);
+  await entry.getByRole("button", { name: "Add entry" }).click();
+  await expect.poll(async () => (await readRole()).taxonomy?.nodes.find(({ title }) => title === behaviorTitle)?.proficiency)
+    .toBe("aware");
+
   await page.goto(rolePath);
+
+  const requirementProficiency = page.getByRole("combobox", { name: `Proficiency for ${initial.requirements[0].skill}`, exact: true });
+  await expect(requirementProficiency.locator("option")).toHaveText(proficiencyLabels);
+  await requirementProficiency.selectOption("advanced");
+  await expect.poll(async () => (await readRole()).requirements[0].proficiency).toBe("advanced");
 
   await page.getByLabel("New skill name").fill("Shift handoff communication");
   await page.getByLabel("New work task").fill("Summarize open work for the next shift.");
@@ -97,11 +113,14 @@ test("keeps the demo in its industry and publishes a role taxonomy", async ({ pa
   await expect(page.getByRole("heading", { name: "Published releases" })).toBeVisible();
   const releasePath = `${apiPath}/export?format=json&version=1`;
   const release = await (await request.get(releasePath)).json() as RoleRelease & {
-    blueprint: { objectives: { itemCount: number; weightBasisPoints: number }[] };
+    blueprint: { algorithmVersion: string; objectives: { itemCount: number; weightBasisPoints: number }[] };
   };
   expect(release.profile.requirements[0].coverage).toBe("covered");
+  expect(release.profile.requirements[0].proficiency).toBe("advanced");
   expect(release.profile.requirements).toHaveLength(initial.requirements.length + 1);
   expect(release.profile.taxonomy?.edges).toContainEqual(expectedEdge);
+  expect(release.profile.taxonomy?.nodes.find(({ title }) => title === behaviorTitle)?.proficiency).toBe("aware");
+  expect(release.blueprint.algorithmVersion).toBe("v2");
   expect(release.blueprint.objectives.reduce((sum, objective) => sum + objective.itemCount, 0)).toBe(20);
   expect(release.blueprint.objectives.reduce((sum, objective) => sum + objective.weightBasisPoints, 0)).toBe(10_000);
 

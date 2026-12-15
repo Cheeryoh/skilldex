@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import {
   industries,
+  proficiencyLevels,
   type Proficiency,
   type Requirement,
   type RoleDetail,
@@ -25,7 +26,6 @@ const emptyTaxonomy: RoleTaxonomy = { nodes: [], edges: [] };
 const newNode: NodeDraft = { kind: "competency", title: "", description: "", proficiency: "guided" };
 const nodeKinds: NodeKind[] = ["competency", "behavior", "knowledge-area", "topic"];
 const edgeTypes: EdgeType[] = ["includes", "demonstrates", "underpins", "covers", "draws-on"];
-const proficiencyRank: Record<Proficiency, number> = { guided: 1, independent: 2, lead: 3 };
 
 async function readRole(response: Response): Promise<RoleDetail> {
   if (response.ok) return response.json();
@@ -199,7 +199,7 @@ export function TaxonomyOutline({ profile, initialQuery = "" }: { profile: RoleS
   function getBehaviors(skillId: string) {
     return (edgesFrom.get(skillId) ?? [])
       .flatMap((edge) => edge.type === "demonstrates" ? (nodeById.get(edge.toId) ?? []) : [])
-      .sort((a, b) => proficiencyRank[a.proficiency ?? "guided"] - proficiencyRank[b.proficiency ?? "guided"]);
+      .sort((a, b) => proficiencyLevels.indexOf(a.proficiency ?? "aware") - proficiencyLevels.indexOf(b.proficiency ?? "aware"));
   }
 
   function findExample(): TaxonomyExample | undefined {
@@ -490,7 +490,7 @@ function TaxonomyEditor({ taxonomy, skills, saving, saveTaxonomy }: {
         {node.kind === "behavior" && (
           <label>Behavior proficiency
             <select disabled={saving} value={node.proficiency} onChange={(event) => setNode({ ...node, proficiency: event.target.value as Proficiency })}>
-              {Object.entries(proficiencyLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              {proficiencyLevels.map((value) => <option key={value} value={value}>{proficiencyLabels[value]}</option>)}
             </select>
           </label>
         )}

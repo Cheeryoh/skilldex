@@ -39,7 +39,7 @@ export function IndustryLauncher({ roles, publicDemo = false }: { roles: RolePro
         <h1>Industry demos</h1>
         <p>
           Each workspace keeps its role standards, evidence coverage, and comparisons
-          focused on one field. {publicDemo ? "Demo records are fictional and read-only." : "Demo records remain fictional and locally managed."}
+          focused on one field. {publicDemo ? "Explore synthetic role examples and try curriculum review in your browser." : "Demo records remain fictional and locally managed."}
         </p>
       </header>
 

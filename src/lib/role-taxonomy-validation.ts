@@ -1,7 +1,7 @@
 import type {
   Requirement, RoleTaxonomy, RoleTaxonomyConceptKind, RoleTaxonomyEdge, RoleTaxonomyEdgeType, RoleTaxonomyNode,
 } from "./contracts";
-import { isRoleTaxonomyEdgeAllowed, roleTaxonomyEdgeLabels } from "./role-taxonomy";
+import { isProficiency, isRoleTaxonomyEdgeAllowed, roleTaxonomyEdgeLabels } from "./role-taxonomy";
 
 export class RoleTaxonomyValidationError extends Error {}
 
@@ -38,7 +38,7 @@ function readNode(value: unknown): RoleTaxonomyNode {
     description: text(value.description, "description", 3000, true),
   };
   if (kind === "behavior") {
-    if (proficiency !== "guided" && proficiency !== "independent" && proficiency !== "lead") {
+    if (!isProficiency(proficiency)) {
       throw new RoleTaxonomyValidationError("Choose a valid proficiency for each behavior.");
     }
     return { ...node, kind, proficiency };

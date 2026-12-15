@@ -1,6 +1,9 @@
-import type { Requirement } from "./contracts";
+import type { Proficiency, Requirement } from "./contracts";
 
-const proficiencyWeights = { guided: 1, independent: 2, lead: 3 } as const;
+// The legacy 1:2:3 ratio becomes 2:4:6, preserving its allocations and tie order.
+const proficiencyWeights: Record<Proficiency, number> = {
+  aware: 1, guided: 2, independent: 4, advanced: 5, lead: 6,
+};
 
 function allocate(total: number, weights: number[]): number[] {
   const denominator = weights.reduce((sum, weight) => sum + weight, 0);
@@ -29,7 +32,8 @@ export function buildBlueprint(requirements: Requirement[], totalItems = 20) {
   const itemCounts = allocate(totalItems, weights);
 
   return {
-    algorithmVersion: "v1" as const,
+    algorithmVersion: ordered.some(({ proficiency }) => proficiency === "aware" || proficiency === "advanced")
+      ? "v2" as const : "v1" as const,
     totalItems: ordered.length ? totalItems : 0,
     objectives: ordered.map((requirement, index) => ({
       requirementId: requirement.id,

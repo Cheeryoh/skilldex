@@ -2,9 +2,9 @@
 
 SkillDex is a free role-standards workspace. This first release runs on your own computer and uses original synthetic fixtures across technology, cybersecurity, data centers and entertainment. It includes two data-center technician levels across two demo sites.
 
-Explore the [public demo](https://cheeryoh.com/skilldex/) with the role catalog, taxonomy, comparisons and sample JSON exports. It runs in your browser using synthetic fixtures. Run the full workspace locally to draft, edit, review and publish standards.
+Explore the [public demo](https://cheeryoh.com/skilldex/) with the role catalog, taxonomy, comparisons, and curriculum review. The public role examples use synthetic fixtures. Curriculum resources and decisions entered in the public demo are stored in that browser. Run the full workspace locally to draft, edit, review, and publish role standards with the local database.
 
-[How SkillDex works](https://cheeryoh.com/skilldex/#/how-it-works) explains the role hierarchy and links between knowledge and work. The [skill library](https://cheeryoh.com/skilldex/#/library) contains original synthetic skills across four industries. Each skill has an authored work task and evidence example, three illustrative behavior levels, and four linked topics. The build counts distinct IDs and checks for duplicate skill names and invalid relationship directions.
+[How SkillDex works](https://cheeryoh.com/skilldex/#/how-it-works) explains the role hierarchy and links between knowledge and work. The [skill library](https://cheeryoh.com/skilldex/#/library) contains original synthetic skills across four industries. Each skill has an authored work task and evidence example, five illustrative behavior levels (Aware, Developing, Proficient, Advanced, Expert), and six linked topics. The build counts distinct IDs and checks for duplicate skill names and invalid relationship directions.
 
 ## Run locally
 
@@ -24,6 +24,14 @@ Open the [industry launcher](http://127.0.0.1:4387). For a walkthrough, open the
 3. Choose **New role draft** and select a template. The draft inherits its taxonomy and requirements, with training coverage reset to unverified. Edit the taxonomy from **Edit role taxonomy**. Record training evidence and coverage in the role workspace, where changes save automatically.
 4. Submit for review and publish a release. Open the published taxonomy version or download the release. JSON includes the taxonomy and the assessment blueprint.
 5. Reopen the role to change the draft. Previously published releases retain their original contents and version-specific download links.
+
+## Review curriculum
+
+Open [Curriculum review](https://cheeryoh.com/skilldex/#/curriculum?industry=data-centers), choose an industry, and load an example or supply course, learning-plan, job-description, or reference text. Paste text or import a TXT, CSV, or Markdown file. SkillDex suggests industry skills with exact supporting excerpts and lets a reviewer add a manual proposal.
+
+Named reviewers approve, amend, reject, or revoke proposals. Amended tags return to review. Bulk approval applies to suggestions with no prior decision. The decision history retains the recorded actions, and the approved JSON includes the current skill links and their source excerpts. Curriculum review stages and exports links to the skill catalog.
+
+The local workspace stores resources, proposals and decisions in PostgreSQL. The public demo runs the same validation and review rules against browser storage. Reviewer names are supplied in the workspace.
 
 ## Data and deployment
 
