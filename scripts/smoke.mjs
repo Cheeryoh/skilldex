@@ -5,7 +5,7 @@ const screens = [
   "/", "/portals/data-centers", "/portals/cybersecurity", "/compare?industry=data-centers",
   "/taxonomy", "/taxonomy?source=nice", "/occupations", "/sources", "/roles/dc-ops-i-north",
   "/roles/dc-ops-i-north/taxonomy", "/roles/new?industry=cybersecurity",
-  "/library?industry=data-centers", "/how-it-works", "/curriculum?industry=data-centers",
+  "/library?industry=data-centers", "/how-it-works", "/curriculum?industry=data-centers", "/governance?industry=data-centers",
 ];
 for (const path of screens) {
   const result = await fetch(new URL(path, base));

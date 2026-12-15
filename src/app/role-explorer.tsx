@@ -100,6 +100,7 @@ export function RoleExplorer({ roles, industry, publicDemo = false }: { roles: R
         <span>{copy.workflow}</span>
         {publicDemo && <Link href="/how-it-works">How the model works</Link>}
         <Link href={`/curriculum?industry=${industry}`}>Review curriculum</Link>
+        <Link href={`/governance?industry=${industry}`}>Governance</Link>
       </aside>
 
       <section className={styles.workspace} aria-label={`${industries[industry]} role catalog`}>

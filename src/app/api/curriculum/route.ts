@@ -6,12 +6,27 @@ export const dynamic = "force-dynamic";
 
 const responseOptions = { headers: { "Cache-Control": "no-store" } };
 const maxBodyBytes = 384_000;
+const loopbackHost = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i;
 
-async function readCommand(request: Request) {
+function checkLocalRequest(request: Request) {
   const url = new URL(request.url);
   const origin = request.headers.get("origin");
   const host = request.headers.get("host") ?? url.host;
-  if (origin !== null && origin !== `${url.protocol}//${host}`) throw new CurriculumError(403, "Use the application origin to edit curriculum.");
+  const location = request.headers.get("sec-fetch-site");
+  if (!loopbackHost.test(host) || (origin !== null && origin !== `${url.protocol}//${host}`) ||
+      (location !== null && location !== "same-origin" && location !== "none")) {
+    throw new CurriculumError(403, "Access curriculum from the local SkillDex workspace.");
+  }
+}
+
+function curriculumErrorResponse(error: unknown) {
+  if (error instanceof CurriculumError) {
+    return Response.json({ error: error.message }, { ...responseOptions, status: error.status });
+  }
+  throw error;
+}
+
+async function readCommand(request: Request) {
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     throw new CurriculumError(415, "Send curriculum changes as JSON.");
   }
@@ -40,17 +55,20 @@ async function readCommand(request: Request) {
   }
 }
 
-export async function GET() {
-  return Response.json(await curriculumStore.read(), responseOptions);
+export async function GET(request: Request) {
+  try {
+    checkLocalRequest(request);
+    return Response.json(await curriculumStore.read(), responseOptions);
+  } catch (error) {
+    return curriculumErrorResponse(error);
+  }
 }
 
 export async function POST(request: Request) {
   try {
+    checkLocalRequest(request);
     return Response.json(await curriculumStore.execute(await readCommand(request)), responseOptions);
   } catch (error) {
-    if (error instanceof CurriculumError) {
-      return Response.json({ error: error.message }, { ...responseOptions, status: error.status });
-    }
-    throw error;
+    return curriculumErrorResponse(error);
   }
 }

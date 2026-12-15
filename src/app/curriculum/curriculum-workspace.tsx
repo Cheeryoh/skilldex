@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
 import { industries, type Industry } from "@/lib/contracts";
 import {
@@ -15,13 +16,14 @@ import {
   type CurriculumState,
 } from "@/lib/curriculum-contracts";
 import { curriculumExamples } from "@/lib/curriculum-examples";
+import { readCurriculumFile } from "@/lib/curriculum-text";
 import { librarySkills, type LibrarySkill } from "@/lib/demo-library";
 import styles from "./curriculum.module.css";
 
 type DecisionAction = CurriculumDecision["action"];
 type ProposalStatus = ReturnType<typeof getProposalStatus>["status"];
 type Execute = (build: (revision: number) => CurriculumCommand, message: string) => Promise<CurriculumState | null>;
-type WorkspaceProps = { industry: Industry; repository?: CurriculumRepository; publicDemo?: boolean };
+type WorkspaceProps = { industry: Industry; repository?: CurriculumRepository; publicDemo?: boolean; initialResourceId?: string };
 
 const statusLabels: Record<ProposalStatus, string> = { pending: "Pending", approved: "Approved", rejected: "Rejected", revoked: "Revoked" };
 const actionLabels: Record<DecisionAction, string> = { approve: "Approve tag", amend: "Amend proposal", reject: "Reject proposal", revoke: "Revoke tag" };
@@ -41,7 +43,7 @@ async function readResponse(response: Response): Promise<CurriculumState> {
   throw new Error(body?.error ?? `Curriculum request failed (${response.status}).`);
 }
 
-const httpRepository: CurriculumRepository = {
+export const httpRepository: CurriculumRepository = {
   read: () => fetch("/api/curriculum", { cache: "no-store" }).then(readResponse),
   execute: (command) => fetch("/api/curriculum", {
     method: "POST",
@@ -83,14 +85,14 @@ function matchExcerpt(text: string, value: string) {
   return index < 0 ? "" : text.slice(sourceOffset(text, index), sourceOffset(text, index + normalized.length));
 }
 
-export function CurriculumWorkspace({ industry, repository = httpRepository, publicDemo = false }: WorkspaceProps) {
-  return <CurriculumScope key={industry} industry={industry} repository={repository} publicDemo={publicDemo} />;
+export function CurriculumWorkspace({ industry, repository = httpRepository, publicDemo = false, initialResourceId = "" }: WorkspaceProps) {
+  return <CurriculumScope key={`${industry}:${initialResourceId}`} industry={industry} repository={repository} publicDemo={publicDemo} initialResourceId={initialResourceId} />;
 }
 
-function CurriculumScope({ industry, repository, publicDemo }: Required<WorkspaceProps>) {
+function CurriculumScope({ industry, repository, publicDemo, initialResourceId }: Required<WorkspaceProps>) {
   const [data, setData] = useState<CurriculumState | null>(null);
   const [draft, setDraft] = useState<CurriculumInput>(() => asDraft(industry));
-  const [resourceId, setResourceId] = useState("");
+  const [resourceId, setResourceId] = useState(initialResourceId);
   const [actor, setActor] = useState("");
   const [refreshAttempt, setRefreshAttempt] = useState(0);
   const [error, setError] = useState("");
@@ -99,7 +101,7 @@ function CurriculumScope({ industry, repository, publicDemo }: Required<Workspac
   const [busy, setBusy] = useState(false);
   const [readingFile, setReadingFile] = useState(false);
   const [refreshing, setRefreshing] = useState(true);
-  const [intakeOpen, setIntakeOpen] = useState(true);
+  const [intakeOpen, setIntakeOpen] = useState(!initialResourceId);
   const latest = useRef<CurriculumState | null>(null);
   const commandInFlight = useRef(false);
   const skills = librarySkills.filter((skill) => skill.industry === industry);
@@ -145,22 +147,14 @@ function CurriculumScope({ industry, repository, publicDemo }: Required<Workspac
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
-    if (!/\.(txt|csv|md|markdown)$/i.test(file.name) || file.size > limits.text * 4) {
-      setFileMessage("Choose a TXT, CSV, or Markdown file of up to 60,000 characters.");
-      return;
-    }
     setReadingFile(true);
     setFileMessage("");
     try {
-      const text = await file.text();
-      if (!text.trim() || text.length > limits.text) {
-        setFileMessage("The file must contain 1 to 60,000 characters of source text.");
-        return;
-      }
+      const text = await readCurriculumFile(file);
       setDraft((previous) => ({ ...previous, title: previous.title || file.name.slice(0, limits.title), text }));
       setFileMessage(`Loaded ${file.name}.`);
-    } catch {
-      setFileMessage("The file could not be read.");
+    } catch (issue) {
+      setFileMessage(requestError(issue));
     } finally {
       setReadingFile(false);
     }
@@ -216,7 +210,8 @@ function CurriculumScope({ industry, repository, publicDemo }: Required<Workspac
       <header className="section-intro">
         <h1>Curriculum intake and review</h1>
         <p>{industries[industry]} workspace. Match source excerpts to skills, record SME decisions, and export approved tags.</p>
-        {publicDemo && <p className={styles.helper}>This demo stores source text, proposals, and entered reviewer names in this browser.</p>}
+        {publicDemo && <p className={styles.helper}>Use synthetic examples here. This demo stores source text, proposals, and entered reviewer names in this browser.</p>}
+        <Link href={`/governance?industry=${industry}`}>Governance and decision history</Link>
       </header>
 
       <div className={styles.feedback} role="status">{busy ? "Saving curriculum changes…" : refreshing ? "Loading curriculum…" : notice}</div>
@@ -256,6 +251,8 @@ function CurriculumScope({ industry, repository, publicDemo }: Required<Workspac
 
       {data && (
         <>
+          {initialResourceId && !resources.some(({ id }) => id === initialResourceId) &&
+            <p className={styles.helper} role="status">The linked source is unavailable in this workspace.</p>}
           <section className={styles.panel} aria-labelledby="curriculum-review-heading">
             <div className={styles.reviewHeader}>
               <div>

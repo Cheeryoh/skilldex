@@ -59,7 +59,7 @@ function quoteCandidates(text: string) {
 }
 
 export function suggestCurriculumTags(input: CurriculumInput): ProposedMatch[] {
-  const quotes = quoteCandidates(input.text);
+  const quotes = quoteCandidates(input.text).map((candidate) => ({ ...candidate, normalized: normalize(candidate.quote) }));
   const proposals: Array<ProposedMatch & { score: number; index: number }> = [];
 
   for (const skill of librarySkills) {
@@ -72,7 +72,7 @@ export function suggestCurriculumTags(input: CurriculumInput): ProposedMatch[] {
     let best: (ProposedMatch & { score: number; index: number }) | undefined;
 
     for (const candidate of quotes) {
-      const normalizedQuote = normalize(candidate.quote);
+      const normalizedQuote = candidate.normalized;
       const titleExact = containsPhrase(normalizedQuote, normalizedTitle);
       const titleHits = titleTokens.filter((token) => containsPhrase(normalizedQuote, token));
       const topicHits = topicPhrases.filter((topic) => containsPhrase(normalizedQuote, topic.normalized));

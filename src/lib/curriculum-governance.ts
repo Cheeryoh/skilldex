@@ -5,6 +5,7 @@ import {
   type CurriculumResource, type CurriculumState, type DecisionInput, type ProposedMatch, type ProposalStatus,
 } from "./curriculum-contracts";
 import { suggestCurriculumTags } from "./curriculum-matching";
+import { hasInvalidCurriculumText } from "./curriculum-text";
 import { librarySkills } from "./demo-library";
 
 const industryBySkill = new Map(librarySkills.map(({ id, industry }) => [id, industry]));
@@ -28,7 +29,7 @@ function inputObject(input: unknown): Record<string, unknown> {
 }
 
 function text(input: unknown, field: string, max: number, options: { optional?: boolean; preserve?: boolean } = {}) {
-  if (typeof input !== "string" || input.length > max || /[\u0000\uD800-\uDFFF]/u.test(input) || (!options.optional && !input.trim())) {
+  if (typeof input !== "string" || input.length > max || hasInvalidCurriculumText(input) || (!options.optional && !input.trim())) {
     throw new CurriculumError(400, `Enter valid ${field} text of at most ${max.toLocaleString("en-US")} characters.`);
   }
   return options.preserve ? input : input.trim();

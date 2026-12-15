@@ -3,7 +3,7 @@ import type { CurriculumCommand, CurriculumState, DecisionInput } from "../src/l
 import { getProposalStatus } from "../src/lib/curriculum-contracts";
 import { curriculumExamples } from "../src/lib/curriculum-examples";
 
-test("stages evidence and preserves append-only SME approvals and revisions", async ({ request }) => {
+test("stages evidence and preserves append-only SME approvals and revisions", async ({ request, page }) => {
   test.setTimeout(60_000);
   const endpoint = "/api/curriculum";
   const input = curriculumExamples["data-centers"];
@@ -11,6 +11,16 @@ test("stages evidence and preserves append-only SME approvals and revisions", as
   const initial = await read();
   const intake = { action: "intake", expectedRevision: initial.revision, resource: input } as const;
   expect((await request.post(endpoint, { data: intake, headers: { Origin: "https://unrelated.example" } })).status()).toBe(403);
+  expect((await request.get(endpoint, { headers: { "Sec-Fetch-Site": "cross-site" } })).status()).toBe(403);
+  expect((await request.post(endpoint, { data: intake, headers: { "Sec-Fetch-Site": "same-site" } })).status()).toBe(403);
+  expect((await request.get(endpoint, { headers: { Host: "curriculum.example" } })).status()).toBe(403);
+  expect((await request.post(endpoint, {
+    data: "Plain text only",
+    headers: { "Content-Type": "application/octet-stream" },
+  })).status()).toBe(415);
+  expect((await request.post(endpoint, {
+    data: { ...intake, resource: { ...input, text: "Course outline\u0007Record separator" } },
+  })).status()).toBe(400);
   const save = async (command: CurriculumCommand) => {
     const response = await request.post(endpoint, { data: command });
     expect(response.ok(), await response.text()).toBe(true);
@@ -71,4 +81,39 @@ test("stages evidence and preserves append-only SME approvals and revisions", as
     skillId: "dc-plan-round-sequence",
     quote: "Plan the rounds sequence",
   });
+
+  await page.goto("/governance?industry=data-centers");
+  await expect(page.getByRole("heading", { name: "Governance", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Operating policy", exact: true })).toBeVisible();
+  const history = page.getByRole("list", { name: "Recorded SME decisions" });
+  await expect(history.getByRole("heading", { name: /Revoked Record an inaccessible stop/ })).toBeVisible();
+  await page.getByLabel("Decision type", { exact: true }).selectOption("revoke");
+  await expect(history.getByRole("listitem")).toHaveCount(1);
+  await history.getByText("Original source evidence", { exact: true }).click();
+  await expect(history.locator("blockquote")).toHaveText(amended.quote);
+  await page.getByRole("link", { name: /Review Facility rounds with Unicode notes, 1 pending/ }).click();
+  await expect(page).toHaveURL(/resource=resource-/);
+  await expect(page.getByRole("heading", { name: "Facility rounds with Unicode notes", exact: true })).toBeVisible();
+  await page.goto("/governance?industry=technology");
+  await expect(page.getByText("No curriculum review decisions recorded in this industry.", { exact: true })).toBeVisible();
+});
+
+test("validates text files without interpreting their markup", async ({ page }) => {
+  await page.goto("/curriculum?industry=entertainment");
+  const picker = page.getByLabel("Load a text file");
+  await picker.setInputFiles({ name: "reference.pdf", mimeType: "application/pdf", buffer: Buffer.from("Sample") });
+  await expect(page.getByText("Choose a UTF-8 TXT, CSV, or Markdown file.", { exact: true })).toBeVisible();
+  await picker.setInputFiles({ name: "bad-encoding.txt", mimeType: "text/plain", buffer: Buffer.from([0xc3, 0x28]) });
+  await expect(page.getByText("This file is not valid UTF-8 text.", { exact: true })).toBeVisible();
+  await picker.setInputFiles({ name: "invalid-control.txt", mimeType: "text/plain", buffer: Buffer.from("Course\u0000outline") });
+  await expect(page.getByText("This file contains binary control characters. Save it as plain UTF-8 text.", { exact: true })).toBeVisible();
+  await picker.setInputFiles({ name: "outline.txt", mimeType: "text/plain", buffer: Buffer.alloc(240_001, "a") });
+  await expect(page.getByText("The file exceeds the 60,000-character source limit.", { exact: true })).toBeVisible();
+  const markup = "# Editorial notes\n<em>Version and source</em>";
+  await picker.setInputFiles({ name: "sample.md", mimeType: "text/markdown", buffer: Buffer.from(markup, "utf8") });
+  await expect(page.getByRole("textbox", { name: "Source text" })).toHaveValue(markup);
+  await page.getByRole("button", { name: "Add source to review", exact: true }).click();
+  await page.getByText("Source text and manual proposal", { exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Original source text" })).toHaveValue(markup);
+  await expect(page.locator("em").filter({ hasText: "Version and source" })).toHaveCount(0);
 });

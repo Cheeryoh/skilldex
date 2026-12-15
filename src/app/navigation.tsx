@@ -7,6 +7,7 @@ const links = [
   { href: "/", label: "Industry demos", icon: "catalog" },
   { href: "/library", label: "Skill library", icon: "references" },
   { href: "/curriculum", label: "Curriculum review", icon: "catalog" },
+  { href: "/governance", label: "Governance", icon: "sources" },
   { href: "/how-it-works", label: "How it works", icon: "sources" },
   { href: "/taxonomy", label: "Public taxonomies", icon: "references" },
   { href: "/sources", label: "Data sources", icon: "sources" },

@@ -26,6 +26,7 @@ export default function HowItWorksPage() {
         <h2>Review how training maps to a role</h2>
         <p>Intake proposes skill tags with exact excerpts from the resource. Reviewers can approve, amend, reject, or revoke each proposal. The approved mappings can be exported with their evidence and review decisions.</p>
         <Link href="/curriculum?industry=data-centers">Try a sample curriculum review</Link>
+        {" · "}<Link href="/governance?industry=data-centers">See governance and decision history</Link>
       </section>
     </>
   );

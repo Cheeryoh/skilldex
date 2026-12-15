@@ -33,6 +33,12 @@ Named reviewers approve, amend, reject, or revoke proposals. Amended tags return
 
 The local workspace stores resources, proposals and decisions in PostgreSQL. The public demo runs the same validation and review rules against browser storage. Reviewer names are supplied in the workspace.
 
+## Governance
+
+The [Governance workspace](https://cheeryoh.com/skilldex/#/governance?industry=data-centers) shows pending curriculum reviews, approved tags, and a filterable history of SME decisions for each industry. It links reviewers to the original evidence and documents responsibility for taxonomy changes and role publication. The demo records names entered by reviewers. Identity, approval permissions, and tenant separation would be required for shared hosting.
+
+The public demo reads local UTF-8 TXT, CSV, and Markdown files as plain text, up to 60,000 characters. Its content security policy blocks outbound application connections, and source text stays in browser storage. Use fictional material in the public demo. Browser storage is scoped to the site origin and the browser profile. The installed local app sends bounded JSON to the loopback API and stores the source in its local database. The API accepts loopback hosts and checks the browser request origin. [OWASP file input guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) · [Content security policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src)
+
 ## Data and deployment
 
 The app uses embedded PostgreSQL through PGlite. Local workspace changes are stored outside version control in `.skilldex/pgdata`. Set `SKILLDEX_DATA_DIR` to use a different PostgreSQL data directory. Use one SkillDex server process per data directory.

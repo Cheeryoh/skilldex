@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { RoleComparison } from "@/app/compare/comparison";
 import { CurriculumWorkspace } from "@/app/curriculum/curriculum-workspace";
+import { GovernanceWorkspace } from "@/app/governance/governance-workspace";
 import HowItWorksPage from "@/app/how-it-works/page";
 import { IndustryLauncher } from "@/app/industry-launcher";
 import { LibraryExplorer, LibraryMetrics } from "@/app/library/library-explorer";
@@ -91,8 +92,10 @@ function DemoApp() {
   const compareIndustry = path === "/compare" ? roleIndustry(params.get("industry")) ?? "data-centers" : undefined;
   const libraryIndustry = path === "/library" ? roleIndustry(params.get("industry")) ?? "data-centers" : undefined;
   const curriculumIndustry = path === "/curriculum" ? roleIndustry(params.get("industry")) ?? "data-centers" : undefined;
+  const governanceIndustry = path === "/governance" ? roleIndustry(params.get("industry")) ?? "data-centers" : undefined;
   const title = role?.title ?? (portal ? `${industries[portal]} workspace` : compareIndustry ? "Compare roles" :
-    libraryIndustry ? "Skill library" : curriculumIndustry ? "Curriculum review" : path === "/how-it-works" ? "How SkillDex works" : "Industry demos");
+    libraryIndustry ? "Skill library" : curriculumIndustry ? "Curriculum review" : governanceIndustry ? "Governance" :
+    path === "/how-it-works" ? "How SkillDex works" : "Industry demos");
 
   useEffect(() => {
     document.title = `${title} | SkillDex`;
@@ -115,6 +118,7 @@ function DemoApp() {
             <Link className="button-link" href="/library">Browse the skill library</Link>
             <Link href="/how-it-works">How the model works</Link>
             <Link href="/curriculum?industry=data-centers">Try curriculum review</Link>
+            <Link href="/governance?industry=data-centers">Explore governance</Link>
           </div>
         </section>
       </>
@@ -126,7 +130,9 @@ function DemoApp() {
   } else if (path === "/how-it-works") {
     content = <HowItWorksPage />;
   } else if (curriculumIndustry) {
-    content = <CurriculumWorkspace key={curriculumIndustry} industry={curriculumIndustry} repository={browserCurriculumRepository} publicDemo />;
+    content = <CurriculumWorkspace industry={curriculumIndustry} initialResourceId={params.get("resource") ?? undefined} repository={browserCurriculumRepository} publicDemo />;
+  } else if (governanceIndustry) {
+    content = <GovernanceWorkspace key={governanceIndustry} industry={governanceIndustry} repository={browserCurriculumRepository} publicDemo />;
   } else if (libraryIndustry) {
     content = (
       <LibraryExplorer
@@ -165,6 +171,7 @@ function DemoApp() {
             <Link href="/" aria-current={path === "/" ? "page" : undefined}><span className="nav-icon nav-catalog" aria-hidden="true" />Industry demos</Link>
             <Link href="/library" aria-current={path === "/library" ? "page" : undefined}>Skill library</Link>
             <Link href="/curriculum" aria-current={path === "/curriculum" ? "page" : undefined}>Curriculum review</Link>
+            <Link href="/governance" aria-current={path === "/governance" ? "page" : undefined}>Governance</Link>
             <Link href="/how-it-works" aria-current={path === "/how-it-works" ? "page" : undefined}>How it works</Link>
             <a href={repository}>GitHub source</a>
             <a href="https://cheeryoh.com/#projects">Back to portfolio</a>
